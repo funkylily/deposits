@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Time deposits</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4fb3e8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14486b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Deposits">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#eaf3fa);--soft:light-dark(#50617a,#a3b6c8);--line:light-dark(#d5dee8,#263a50);--sky:light-dark(#4fb3e8,#14486b);--track:light-dark(#e6f3fb,#16293d);--bar:light-dark(#4fb3e8,#3d9fd4);--hot:#ff7a1a;--hottext:light-dark(#a84300,#ff9d57)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:26px}p{margin:0}
+.band{padding:clamp(24px,4vw,44px) max(16px,calc((100vw - 1240px)/2),4vw)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:500;cursor:pointer}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.55;cursor:default}
+button.main{background:var(--hot);border-color:var(--hot);color:#10223a;font-weight:600}
+input,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid light-dark(#8797a9,#546b82);border-radius:8px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.num{font-variant-numeric:tabular-nums}
+.soft{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--sky)}
+.top .row{justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,44px)}
+#next{font-size:18px;margin-top:10px;max-width:60ch}
+#totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px 32px;margin-top:28px}
+#totals:empty{display:none}
+#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:20px 32px;margin-top:26px}
+#sum .fig{font-size:clamp(30px,4.6vw,44px);overflow-wrap:anywhere}#sum p{font-size:15px}
+#fxline{margin-top:16px;font-size:14px}#fxline button{background:transparent;border-color:currentColor}
+#fxline+#totals{margin-top:20px;padding-top:20px;border-top:1px solid light-dark(#10223a55,#eaf3fa44)}
+#totals .fig{font-size:24px;overflow-wrap:anywhere}
+#totals p{font-size:15px}
+</style>
+<header class="band top">
+  <div class="row"><h1>Time deposits</h1><button class="main" id="add" disabled>Add deposit</button></div>
+  <p id="next" role="status">Opening your records…</p>
+  <div id="sum" hidden></div>
+  <div class="row" id="fxline" style="justify-content:flex-start" hidden><span id="fxtext"></span><button id="fxedit">Exchange rates</button></div>
+  <div id="totals"></div>
+</header>
+
+<style>
+.tools{margin:18px 0 8px}.tools>*{flex:1 1 150px;width:auto}
+.axis,.dep{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.9fr) minmax(0,1fr);gap:8px 24px}
+.axis{margin-top:18px;font-size:13px;color:var(--soft)}
+.ticks{grid-column:2;position:relative;height:22px}
+.ticks span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+.ticks .now{color:var(--hottext);font-weight:600}
+.dep{padding:18px 0;border-top:1px solid var(--line);align-items:center}
+.dep h3{font-size:19px;overflow-wrap:anywhere}
+.dep .amt{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.track{position:relative;height:30px;background:var(--track);border-radius:4px}
+.track i{position:absolute;top:0;bottom:0;background:var(--bar);border-radius:4px;min-width:4px}
+.due .track i{background:var(--hot)}
+.track b{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.due .when{color:var(--hottext);font-weight:600}
+.acts{grid-column:1/-1}.acts button{min-height:44px;padding:6px 14px;font-size:15px}
+#empty{text-align:center;padding:36px 0;border-block:1px solid var(--line);margin-top:18px}
+#empty .track{height:26px;margin:0 auto 12px;max-width:640px}
+#empty p{margin:8px auto 18px;max-width:46ch}
+@media(max-width:640px){.axis,.dep{grid-template-columns:minmax(0,1fr)}.ticks{grid-column:1}}
+</style>
+<main class="band">
+  <h2>Running deposits</h2>
+  <div class="row tools" id="tools" hidden>
+    <input id="q" type="search" placeholder="Search bank or note" aria-label="Search bank or note">
+    <select id="fcur" aria-label="Currency"></select>
+    <select id="sort" aria-label="Sort by"><option value="end">Maturing soonest</option><option value="amt">Largest amount</option><option value="rate">Highest rate</option></select>
+  </div>
+  <div class="axis" id="axis" hidden><div class="ticks" id="ticks"></div></div>
+  <div id="list"></div>
+  <div id="empty" hidden>
+    <div class="track"><i style="left:4%;width:38%"></i></div>
+    <div class="track"><i style="left:22%;width:52%"></i></div>
+    <div class="track"><i style="left:48%;width:46%"></i></div>
+    <h3 style="font-size:24px;margin-top:24px">No deposits running</h3>
+    <p>Add one and it appears here as a bar from its start date to its maturity date.</p>
+    <button class="main" id="add2">Add deposit</button>
+  </div>
+</main>
+
+<style>
+.hist{background:var(--track)}
+#years{display:flex;flex-wrap:wrap;gap:16px 40px;margin:18px 0}
+#years .fig{font-size:28px}
+.old{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+@media(max-width:640px){.old{grid-template-columns:minmax(0,1fr) auto}.old>:nth-child(2),.old>:nth-child(3){grid-column:1}.old button{grid-column:2;grid-row:1/4}}
+</style>
+<section class="band hist" id="hist" hidden>
+  <h2>Interest received</h2>
+  <div id="years"></div>
+  <div id="olds"></div>
+</section>
+<footer class="band" style="padding-top:24px">
+  <h2>Your records</h2>
+  <p style="max-width:70ch;margin:10px 0 14px">Everything is saved only in this browser on this device. Clearing the browser's data erases it, so back up after each change. <strong id="lastb"></strong></p>
+  <div class="row"><button class="main" id="backup">Back up</button><button id="import">Import</button><button id="csv">Export CSV</button><input type="file" id="file" accept=".json,.csv,application/json,text/csv" hidden></div>
+  <p class="soft" style="margin-top:12px;max-width:70ch">Import accepts a backup, or a CSV exported from this app or its Claude version. It adds to what's here and skips duplicates.</p>
+  <p class="soft" style="max-width:70ch;margin-top:20px">Interest is simple interest: amount × annual rate × days ÷ 365 or 360. For bonus savings it is added up period by period and assumes the balance stays the same. Your bank's confirmation is the final figure. Please don't store account numbers here. <a href="https://www.exchangerate-api.com" style="color:inherit">Rates By Exchange Rate API</a></p>
+</footer>
+
+<style>
+dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100% - 24px);overflow:auto;padding:24px;border:0;border-radius:12px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0b1726a6}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin:18px 0}
+.grid label{font-size:14px;font-weight:500}.grid input,.grid select{margin-top:4px;font-size:16px;font-weight:400}
+.wide{grid-column:1/-1}
+fieldset{border:0;padding:0;margin:0}legend{padding:0;font-size:14px;font-weight:500}
+.tier{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.7fr) auto;gap:8px;align-items:end;margin:10px 0}
+@media(max-width:560px){.tier{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:12px;border-bottom:1px solid var(--line)}}
+.calc{background:var(--sky);border-radius:8px;padding:14px 16px}
+.calc .fig{font-size:26px}
+.err{color:light-dark(#b3261e,#ffb4ab);margin:12px 0 0;font-weight:500}.err:empty{display:none}
+dialog .end{justify-content:flex-end;margin-top:18px}
+#del{margin-right:auto}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);display:flex;gap:14px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:10px;z-index:5}
+#toast button{background:transparent;border-color:currentColor;color:inherit}
+@media(max-width:460px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate>
+  <h2 id="dt">Add deposit</h2>
+  <div class="grid">
+    <label class="wide">Type<select id="kind"><option value="time">Time deposit, one fixed rate</option><option value="step">Bonus savings, rate changes by period</option></select></label>
+    <label class="wide">Bank<input id="bank" list="banks" autocomplete="off" maxlength="80"></label><datalist id="banks"></datalist>
+    <label>Currency<select id="cur"></select></label>
+    <label><span id="lamt">Amount</span><input id="amt" inputmode="decimal" autocomplete="off"></label>
+    <div class="wide row" id="rollopts" hidden><button type="button" id="withint">Amount plus interest</button><button type="button" id="noint">Original amount only</button></div>
+    <label id="wrate">Annual rate (%)<input id="rate" inputmode="decimal" autocomplete="off"></label>
+    <label>Days in year<select id="basis"><option value="365">365</option><option value="360">360</option></select></label>
+    <label>Start date<input id="start" type="date"></label>
+    <label id="wterm">Term<select id="term"><option value="7d">1 week</option><option value="14d">2 weeks</option><option value="1m">1 month</option><option value="2m">2 months</option><option value="3m">3 months</option><option value="4m">4 months</option><option value="6m">6 months</option><option value="9m">9 months</option><option value="12m">12 months</option><option value="24m">24 months</option><option value="x">Other, set the date</option></select></label>
+    <label><span id="lend">Maturity date</span><input id="end" type="date"></label>
+    <fieldset class="wide" id="tiers" hidden><legend>Rate periods</legend><p class="soft">Copy these from the bank's confirmation. Both dates count, and a period may begin before your start date.</p><div id="trows"></div><button type="button" id="tadd">Add rate period</button></fieldset>
+    <label>Interest quoted by bank (optional)<input id="quoted" inputmode="decimal" autocomplete="off"></label>
+    <label class="wide">Note (optional)<input id="note" maxlength="300" autocomplete="off" placeholder="New funds offer, auto-renewal…"></label>
+  </div>
+  <div class="calc" aria-live="polite"><p class="fig num" id="cint">Interest</p><p id="csub">Fill in the amount, rate and dates.</p></div>
+  <p class="err" id="ferr" role="alert"></p>
+  <div class="row end"><button type="button" id="del" hidden>Delete</button><button type="button" id="cancel">Cancel</button><button class="main" id="save">Save deposit</button></div>
+</form></dialog>
+<dialog id="cdlg" aria-labelledby="ct"><form id="cform" novalidate>
+  <h2 id="ct">Close deposit</h2><p id="csum" style="margin-top:8px"></p>
+  <div class="grid"><label>Date closed<input id="cdate" type="date"></label><label>Interest received<input id="cgot" inputmode="decimal" autocomplete="off"></label></div>
+  <p class="soft" id="chint"></p>
+  <p class="err" id="cerr" role="alert"></p>
+  <div class="row end"><button type="button" id="ccancel">Cancel</button><button class="main" id="csave">Close deposit</button></div>
+</form></dialog>
+<dialog id="fdlg" aria-labelledby="ft"><form id="fform" novalidate>
+  <h2 id="ft">Exchange rates</h2><p style="margin-top:8px">HKD for one unit of each currency. These only affect the HKD summary.</p>
+  <div class="grid" id="frates"></div>
+  <p class="soft" id="fnote"></p><p class="err" id="fxerr" role="alert"></p>
+  <div class="row end"><button type="button" id="freset" style="margin-right:auto">Use market rates</button><button type="button" id="fcancel">Cancel</button><button class="main" id="fsave">Save rates</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), DAY=864e5;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// dates are 'YYYY-MM-DD' strings; dn() turns one into a whole day number
+const dn=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/DAY};
+const ds=n=>new Date(n*DAY).toISOString().slice(0,10);
+const today=()=>{const d=new Date();return ds(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)};
+const addTerm=(s,t)=>{const n=parseInt(t);if(t.endsWith('d'))return ds(dn(s)+n);
+  const [y,m,d]=s.split('-').map(Number),last=new Date(Date.UTC(y,m-1+n+1,0)).getUTCDate();return ds(Date.UTC(y,m-1+n,Math.min(d,last))/DAY)};
+const show=s=>new Date(dn(s)*DAY).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const CUR=['HKD','USD','CNY','GBP','EUR','AUD','NZD','CAD','SGD','JPY','CHF'];
+const B365=['HKD','GBP','SGD','CNY'];
+// HKD per unit, mid-market, from open.er-api.com. To refresh: replace the rates and the date.
+let MARKET={date:'2026-12-29',rates:{USD:7.8383,CNY:1.1712,GBP:10.0116,EUR:8.3667,AUD:5.0991,NZD:4.2150,CAD:5.4606,SGD:6.0233,JPY:0.048201,CHF:9.0625}};
+let own=null; // the person's own saved rates; used until the person picks market rates again
+const fx=()=>own||MARKET;
+const hk=(n,c)=>c==='HKD'?n:n*(fx().rates[c]??MARKET.rates[c]);
+const dec=c=>c==='JPY'?0:2;
+const round=(n,c)=>{const p=10**dec(c);return Math.round((n+Number.EPSILON)*p)/p};
+const money=(n,c)=>c+' '+n.toLocaleString('en-HK',{minimumFractionDigits:Number.isInteger(n)?0:dec(c),maximumFractionDigits:dec(c)});
+const num=s=>{s=String(s).replace(/[,\s]/g,'');return /^\d*\.?\d+$|^\d+\.$/.test(s)?Number(s):NaN};
+const calc=(a,r,s,e,b,c)=>round(a*r/100*(dn(e)-dn(s))/b,c);
+// bonus savings: d.tiers=[{from,to,rate}], all dates inclusive; clipped to the deposit's own start and end
+const segs=d=>d.tiers.map(t=>({a:Math.max(dn(t.from),dn(d.start)),z:Math.min(dn(t.to),dn(d.end))+1,rate:t.rate})).filter(x=>x.z>x.a).sort((x,y)=>x.a-y.a);
+const over=d=>dn(d.end)+(d.tiers?1:0); // first day after the deposit has run its course
+const days=d=>over(d)-dn(d.start);
+const worked=d=>d.tiers?round(segs(d).reduce((s,x)=>s+d.amt*x.rate/100*(x.z-x.a)/d.basis,0),d.cur):calc(d.amt,d.rate,d.start,d.end,d.basis,d.cur);
+const interest=d=>d.quoted??worked(d);
+const short=n=>new Date(n*DAY).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short'});
+const rateText=(d,T)=>{if(!d.tiers)return d.rate+'% a year';const l=segs(d),i=l.findIndex(x=>T<x.z);
+  return i<0?d.rate+'% average':l.slice(i).map((x,j)=>x.rate+'% '+(j||T<x.a?'from '+short(x.a):'now')).join(', ')};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+let items=[],base=null,db=null,edit=null,roll=null,closing=null,undoFn=null,toastT=0,loaded=false;
+const running=()=>items.filter(d=>!d.closed);
+const setDoc=d=>{const {id,...data}=d;return db.doc(base+'/'+id).set(data)};
+const delDoc=id=>db.doc(base+'/'+id).delete();
+const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+function render(){
+  const T=dn(today()),run=running().sort((a,b)=>over(a)-over(b)),old=items.filter(d=>d.closed).sort((a,b)=>dn(b.closed)-dn(a.closed));
+  // headline
+  const late=run.filter(d=>over(d)<=T),soon=run.find(d=>over(d)>T);
+  const name=d=>d.bank+' '+money(d.amt,d.cur);
+  $('next').textContent=late.length?(late.length===1?name(late[0])+(late[0].tiers?' has finished its bonus period.':' has matured.')+' Roll it over or close it.':late.length+' deposits have finished. Roll them over or close them.')
+    :soon?(soon.tiers?'Next to finish: '+name(soon)+', bonus rate until ':'Next to mature: '+name(soon)+' on ')+show(soon.end)+', '+plural(over(soon)-T,'day')+' left.':'Keep every deposit, rate and maturity date in one place.';
+  const by={};run.forEach(d=>(by[d.cur]??=[]).push(d));
+  const P=run.reduce((s,d)=>s+hk(d.amt,d.cur),0),I=run.reduce((s,d)=>s+hk(interest(d),d.cur),0),A=P?run.reduce((s,d)=>s+hk(d.amt,d.cur)*d.rate,0)/P:0;
+  const other=CUR.filter(c=>c!=='HKD'&&by[c]),H=n=>esc(money(round(n,'HKD'),'HKD'));
+  $('sum').hidden=!run.length;$('fxline').hidden=!other.length;
+  $('sum').innerHTML=`<div><p>Total deposits</p><p class="fig num">${H(P)}</p><p>${plural(run.length,'deposit')}</p></div><div><p>Expected interest</p><p class="fig num">${H(I)}</p><p class="num">Average ${A.toFixed(2)}% a year</p></div><div><p>Deposits plus interest</p><p class="fig num">${H(round(P,'HKD')+round(I,'HKD'))}</p><p>If every deposit runs its full term</p></div>`;
+  $('fxtext').textContent='Converted at '+other.map(c=>c+' 1 = HKD '+(fx().rates[c]??MARKET.rates[c])).join(', ')+'. '+(fx()===own?'Your rates':'Market rates')+', '+show(fx().date)+'.';
+  $('totals').innerHTML=!other.length?'':Object.entries(by).sort((a,b)=>CUR.indexOf(a[0])-CUR.indexOf(b[0])).map(([c,l])=>{
+    const p=l.reduce((s,d)=>s+d.amt,0),i=l.reduce((s,d)=>s+interest(d),0),r=p?l.reduce((s,d)=>s+d.amt*d.rate,0)/p:0;
+    return `<div><p class="fig num">${esc(money(round(p,c),c))}</p><p class="num">${plural(l.length,'deposit')}, average ${r.toFixed(2)}% a year</p><p class="num">${esc(money(round(i,c),c))} interest expected</p></div>`}).join('');
+  // filters
+  const cs=[...new Set(run.map(d=>d.cur))],was=$('fcur').value;
+  $('fcur').innerHTML='<option value="">All currencies</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('fcur').value=cs.includes(was)?was:'';
+  $('tools').hidden=run.length<2;$('empty').hidden=run.length>0||!loaded;$('csv').hidden=$('backup').hidden=!items.length;showBackup();
+  const q=run.length<2?'':$('q').value.trim().toLowerCase(),f=$('fcur').value,k=$('sort').value;
+  const l=run.filter(d=>(!f||d.cur===f)&&(!q||(d.bank+' '+(d.note||'')).toLowerCase().includes(q)));
+  if(k==='rate')l.sort((a,b)=>b.rate-a.rate);if(k==='amt')l.sort((a,b)=>hk(b.amt,b.cur)-hk(a.amt,a.cur));
+  // shared time axis
+  const lo=Math.min(T-14,...l.map(d=>dn(d.start))),hi=Math.max(T+30,...l.map(d=>dn(d.end)))+3,pc=n=>(n-lo)/(hi-lo)*100;
+  $('axis').hidden=!l.length;
+  const months=[];const a=new Date(lo*DAY);let y=a.getUTCFullYear(),m=a.getUTCMonth()+1;
+  const step=[1,2,3,6,12,24].find(s=>(hi-lo)/30.4/s<=4)||60;
+  for(;;){const n=Date.UTC(y,m,1)/DAY;if(n>hi)break;if(new Date(n*DAY).getUTCMonth()%Math.min(step,12)===0)months.push(n);m++}
+  $('ticks').innerHTML=months.filter(n=>pc(n)>7&&pc(n)<93&&Math.abs(pc(n)-pc(T))>13).map(n=>`<span style="left:${pc(n)}%">${new Date(n*DAY).toLocaleDateString('en-GB',{timeZone:'UTC',month:'short',year:'2-digit'})}</span>`).join('')+`<span class="now" style="left:${Math.min(94,Math.max(6,pc(T)))}%">Today</span>`;
+  $('list').innerHTML=l.map(d=>{const s=dn(d.start),e=over(d),left=e-T,due=left<=14,wd=new Date(e*DAY).getUTCDay();
+    return `<article class="dep${due?' due':''}"><div><h3>${esc(d.bank)}</h3><p class="amt num">${esc(money(d.amt,d.cur))}</p><p class="soft num">${esc(rateText(d,T))}</p><p class="soft num">${d.tiers?'Bonus savings, ':''}${plural(e-s,'day')}</p>${d.note?`<p class="soft" style="overflow-wrap:anywhere">${esc(d.note)}</p>`:''}</div>
+    <div class="track" role="img" aria-label="${esc(show(d.start)+' to '+show(d.end))}">${(d.tiers?segs(d):[{a:s,z:e}]).map(x=>`<i style="left:${pc(x.a)}%;width:calc(${pc(x.z)-pc(x.a)}% - ${d.tiers?2:0}px)"></i>`).join('')}<b style="left:${pc(T)}%"></b></div>
+    <div><p class="when">${left>0?plural(left,'day')+' left':d.tiers?'Bonus period ended':left===0?'Matures today':'Matured '+plural(-left,'day')+' ago'}</p><p>${d.tiers?'Until ':''}${esc(show(d.end))}</p>${!d.tiers&&left>=0&&(wd===0||wd===6)?'<p class="soft">Weekend, so check the payout day</p>':''}<p class="num">+ ${esc(money(interest(d),d.cur))}</p></div>
+    <div class="row acts"><button data-a="edit" data-i="${esc(d.id)}">Edit</button>${left<=14?`<button data-a="roll" data-i="${esc(d.id)}">Roll over</button>`:''}<button data-a="close" data-i="${esc(d.id)}">${left>0?'Close early':'Close'}</button></div></article>`}).join('')||(run.length?'<p style="padding:24px 0">No deposits match. Clear the search or currency filter.</p>':'');
+  // history
+  $('hist').hidden=!old.length;
+  const yr={};old.forEach(d=>{const k=d.closed.slice(0,4);(yr[k]??={});yr[k][d.cur]=(yr[k][d.cur]||0)+d.got});
+  $('years').innerHTML=Object.keys(yr).sort().reverse().map(k=>`<div><p>${esc(k)}</p>${Object.entries(yr[k]).map(([c,n])=>`<p class="fig num">${esc(money(round(n,c),c))}</p>`).join('')}</div>`).join('');
+  $('olds').innerHTML=old.map(d=>`<div class="old"><div><strong>${esc(d.bank)}</strong><p class="num">${esc(money(d.amt,d.cur))} at ${esc(d.rate)}%${d.tiers?' average':''}</p></div><p class="soft">${d.rolled?'Rolled over':'Closed'} ${esc(show(d.closed))}</p><p class="num">+ ${esc(money(d.got,d.cur))}</p><button data-a="reopen" data-i="${esc(d.id)}">Reopen</button></div>`).join('');
+  $('banks').innerHTML=[...new Set(items.map(d=>d.bank))].map(b=>`<option value="${esc(b)}">`).join('');
+}
+
+function toast(msg,fn){$('tmsg').textContent=msg;undoFn=fn;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,9000)}
+$('undo').onclick=async()=>{const f=undoFn;undoFn=null;$('toast').hidden=true;if(f)try{await f()}catch{toast("Couldn't undo. Your browser may be blocking storage or be out of space.",null)}};
+
+const F=['kind','bank','cur','amt','rate','basis','start','term','end','quoted','note'];
+const tierRow=(t={})=>{const e=document.createElement('div');e.className='tier';
+  e.innerHTML='<label>From<input type="date" class="tf"></label><label>To<input type="date" class="tt"></label><label>Rate (%)<input inputmode="decimal" autocomplete="off" class="tr"></label><button type="button">Remove</button>';
+  e.querySelector('.tf').value=t.from||'';e.querySelector('.tt').value=t.to||'';e.querySelector('.tr').value=t.rate??'';
+  e.querySelector('button').onclick=()=>{e.remove();if(!$('trows').children.length)$('trows').append(tierRow());preview()};return e};
+const rawTiers=()=>[...$('trows').children].map(e=>({from:e.querySelector('.tf').value,to:e.querySelector('.tt').value,rate:e.querySelector('.tr').value}));
+const setKind=()=>{const k=$('kind').value==='step';$('tiers').hidden=!k;$('wrate').hidden=$('wterm').hidden=k;$('lamt').textContent=k?'Balance':'Amount';$('lend').textContent=k?'Bonus period ends':'Maturity date'};
+const fill=v=>{F.forEach(k=>$(k).value=v[k]??'');$('kind').value=v.kind||(v.tiers?'step':'time');$('trows').replaceChildren(...(v.tiers?.length?v.tiers:[{from:v.start}]).map(tierRow));setKind()};
+$('tadd').onclick=()=>{const l=rawTiers().at(-1),e=tierRow({from:l?.to?ds(dn(l.to)+1):''});$('trows').append(e);e.querySelector(l?.to?'.tt':'.tf').focus();preview()};
+const comma=n=>n.toLocaleString('en-HK',{maximumFractionDigits:2});
+const termOf=(s,e)=>[...$('term').options].map(o=>o.value).find(t=>t!=='x'&&addTerm(s,t)===e)||'x';
+function openForm(d,from){
+  edit=d||null;roll=from||null;$('ferr').textContent='';
+  $('dt').textContent=d?'Edit deposit':from?'Roll over deposit':'Add deposit';
+  $('save').textContent=from?'Save rollover':'Save deposit';
+  $('del').hidden=!d;$('rollopts').hidden=!from;
+  if(d)fill({...d,amt:comma(d.amt),term:termOf(d.start,d.end)});
+  else if(from?.tiers){const n=ds(over(from));fill({...from,tiers:[{from:n}],amt:comma(round(from.amt+interest(from),from.cur)),start:n,end:'',quoted:'',rate:''})}
+  else if(from){const t=termOf(from.start,from.end),e=t==='x'?ds(2*dn(from.end)-dn(from.start)):addTerm(from.end,t);
+    fill({...from,amt:comma(round(from.amt+interest(from),from.cur)),start:from.end,term:t,end:e,quoted:'',rate:from.rate})}
+  else fill({cur:'HKD',basis:'365',start:today(),term:'3m',end:addTerm(today(),'3m')});
+  preview();$('dlg').showModal()}
+function tierBad(v){
+  if(v.tiers.some(t=>!t.from||!t.to||!(t.rate>=0&&t.rate<=100)))return 'Fill in both dates and the rate for every rate period.';
+  if(v.tiers.some(t=>dn(t.to)<dn(t.from)))return 'Each rate period must end on or after the day it begins.';
+  let at=dn(v.start);for(const x of segs(v)){if(x.a>at)return 'No rate is set for '+short(at)+(x.a-1>at?' to '+short(x.a-1):'')+'.';if(x.a<at)return 'Two rate periods overlap on '+short(x.a)+'.';at=x.z}
+  return at<=dn(v.end)?'No rate is set for '+short(at)+(at<dn(v.end)?' to '+short(dn(v.end)):'')+'.':''}
+function read(){const v={bank:$('bank').value.trim(),cur:$('cur').value,amt:num($('amt').value),rate:num($('rate').value),basis:Number($('basis').value),start:$('start').value,end:$('end').value,note:$('note').value.trim(),quoted:$('quoted').value.trim()?num($('quoted').value):null};
+  const step=$('kind').value==='step';if(step){v.tiers=rawTiers().map(t=>({...t,rate:num(t.rate)}));v.rate=0}
+  const bad=!v.bank?['bank','Enter the bank name.']:!(v.amt>0)?['amt','Enter an amount above zero, such as 100,000.']:!(v.rate>=0&&v.rate<=100)?['rate','Enter the annual rate as a number, such as 3.2.']:!v.start?['start','Choose a start date.']:!v.end?['end','Choose a maturity date.']:dn(v.end)<=dn(v.start)?['end',(step?'The bonus period must end':'The maturity date must be')+' after the start date.']:step&&tierBad(v)?['tadd',tierBad(v)]:Number.isNaN(v.quoted)?['quoted','Enter the quoted interest as a number, or leave it empty.']:null;
+  if(step&&!bad)v.rate=round(segs(v).reduce((s,x)=>s+x.rate*(x.z-x.a),0)/days(v),'HKD');
+  return {v,bad}}
+function preview(){const {v,bad}=read();
+  if(v.tiers){const ok=v.amt>0&&v.start&&v.end&&dn(v.end)>dn(v.start)&&!tierBad(v)&&!Number.isNaN(v.quoted);
+    $('cint').textContent=ok?'+ '+money(interest(v),v.cur):'Interest';
+    $('csub').textContent=ok?segs(v).map(x=>plural(x.z-x.a,'day')+' at '+x.rate+'%').join(', ')+'. Balance after '+show(v.end)+': '+money(round(v.amt+interest(v),v.cur),v.cur):'Fill in the balance, dates and rate periods.';return}
+  if(v.amt>0&&v.rate>=0&&v.start&&v.end&&dn(v.end)>dn(v.start)){const i=v.quoted>=0&&v.quoted!==null?v.quoted:calc(v.amt,v.rate,v.start,v.end,v.basis,v.cur);
+    $('cint').textContent='+ '+money(i,v.cur);$('csub').textContent=money(round(v.amt+i,v.cur),v.cur)+' back on '+show(v.end)+' after '+plural(dn(v.end)-dn(v.start),'day')}
+  else{$('cint').textContent='Interest';$('csub').textContent='Fill in the amount, rate and dates.'}}
+$('form').addEventListener('input',e=>{const i=e.target.id;
+  if(i==='kind'){setKind();if($('kind').value==='step'){$('end').value='';const f=$('trows').querySelector('.tf');if(!f.value)f.value=$('start').value}else{if($('term').value==='x'||!$('term').value)$('term').value='3m';if($('start').value)$('end').value=addTerm($('start').value,$('term').value)}}
+  if(i==='cur')$('basis').value=B365.includes($('cur').value)?'365':'360';
+  if($('kind').value==='time'&&(i==='start'||i==='term')&&$('start').value&&$('term').value!=='x')$('end').value=addTerm($('start').value,$('term').value);
+  if(i==='end'&&$('start').value&&$('end').value)$('term').value=termOf($('start').value,$('end').value);
+  preview()});
+$('amt').onblur=()=>{const n=num($('amt').value);if(n>0)$('amt').value=comma(n)};
+$('withint').onclick=()=>{$('amt').value=comma(round(roll.amt+interest(roll),roll.cur));preview()};
+$('noint').onclick=()=>{$('amt').value=comma(roll.amt);preview()};
+$('cancel').onclick=()=>$('dlg').close();
+$('form').onsubmit=async e=>{e.preventDefault();const {v,bad}=read();
+  if(bad){$('ferr').textContent=bad[1];$(bad[0]).focus();return}
+  $('ferr').textContent='';$('save').disabled=true;
+  const prev=edit,from=roll,{tiers:_,...was}=prev||{},d={...was,...v,id:prev?prev.id:newId()};
+  try{await setDoc(d);
+    if(from)try{await setDoc({...from,closed:from.end,got:interest(from),rolled:true})}catch(x){await delDoc(d.id).catch(()=>{});throw x}
+    $('dlg').close();
+    toast(from?'Rolled over.':prev?'Changes saved.':'Deposit added.',async()=>{if(prev)await setDoc(prev);else await delDoc(d.id);if(from)await setDoc(from)})
+  }catch{$('ferr').textContent="This didn't save. Your browser may be blocking storage or be out of space."}
+  $('save').disabled=false};
+$('del').onclick=async()=>{const d=edit;$('del').disabled=true;try{await delDoc(d.id);$('dlg').close();toast(d.bank+' deposit deleted.',()=>setDoc(d))}catch{$('ferr').textContent="This wasn't deleted. Your browser may be blocking storage or be out of space."}$('del').disabled=false};
+
+function openClose(d){closing=d;const early=over(d)>dn(today());$('cerr').textContent='';
+  $('csum').textContent=d.bank+', '+money(d.amt,d.cur)+' at '+d.rate+'%'+(d.tiers?' average':'');
+  $('cdate').value=early?today():d.end;$('cgot').value=early?'':comma(interest(d));
+  $('chint').textContent=early?'Banks often reduce or cancel interest on early withdrawal, so enter what you actually received. Enter 0 if none.':'Change the interest if the bank paid a different figure.';
+  $('cdlg').showModal()}
+$('ccancel').onclick=()=>$('cdlg').close();
+$('cform').onsubmit=async e=>{e.preventDefault();const g=num($('cgot').value),c=$('cdate').value,d=closing;
+  if(!c||dn(c)<dn(d.start)){$('cerr').textContent='Choose a closing date on or after the start date.';return}
+  if(!(g>=0)){$('cerr').textContent='Enter the interest received, or 0 if none.';$('cgot').focus();return}
+  $('csave').disabled=true;
+  try{await setDoc({...d,closed:c,got:g,rolled:false});$('cdlg').close();toast('Deposit closed.',()=>setDoc(d))}catch{$('cerr').textContent="This didn't save. Your browser may be blocking storage or be out of space."}
+  $('csave').disabled=false};
+
+const FX=CUR.filter(c=>c!=='HKD');
+$('frates').innerHTML=FX.map(c=>`<label>${c}<input id="fx${c}" inputmode="decimal" autocomplete="off"></label>`).join('');
+const fillFx=o=>FX.forEach(c=>$('fx'+c).value=o[c]??MARKET.rates[c]);
+const openFx=()=>{fillFx(fx().rates);$('fxerr').textContent='';$('fnote').textContent='Market rates here are mid-market for '+show(MARKET.date)+', and update when you open the app online. Rates you save here are used until you choose market rates again. Banks pay a little less when you convert.';$('fdlg').showModal()};
+$('fxedit').onclick=openFx;$('fcancel').onclick=()=>$('fdlg').close();
+$('freset').onclick=()=>fillFx(MARKET.rates);
+$('fform').onsubmit=async e=>{e.preventDefault();const rates={};
+  for(const c of FX){rates[c]=num($('fx'+c).value);if(!(rates[c]>0)){$('fxerr').textContent='Enter a rate above zero for '+c+'.';$('fx'+c).focus();return}}
+  $('fsave').disabled=true;const same=FX.every(c=>rates[c]===MARKET.rates[c]);
+  try{if(same)await delDoc('fx');else await setDoc({id:'fx',rates,date:today()});$('fdlg').close();toast('Exchange rates saved.',null)}catch{$('fxerr').textContent="This didn't save. Your browser may be blocking storage or be out of space."}
+  $('fsave').disabled=false};
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=items.find(x=>x.id===b.dataset.i);if(!d)return;
+  const a=b.dataset.a;if(a==='edit')openForm(d);if(a==='roll')openForm(null,d);if(a==='close')openClose(d);
+  if(a==='reopen'){const {closed,got,rolled,...r}=d;try{await setDoc(r);toast('Deposit reopened.'+(rolled?' Its rollover is still listed separately.':''),()=>setDoc(d))}catch{toast("Couldn't reopen it. Try again.",null)}}});
+$('add').onclick=$('add2').onclick=()=>openForm();
+['q','fcur','sort'].forEach(i=>$(i).addEventListener('input',()=>{render();try{localStorage.setItem('td-sort',$('sort').value)}catch{}}));
+try{const s=localStorage.getItem('td-sort');if(s)$('sort').value=s}catch{}if(!$('sort').value)$('sort').value='end';
+$('cur').innerHTML=CUR.map(c=>`<option>${c}</option>`).join('');
+
+$('csv').onclick=async()=>{const t=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const rows=[['Type','Bank','Currency','Amount','Rate %','Days in year','Start','Maturity','Expected interest','Status','Closed on','Interest received','Rate periods','Note'],...items.map(d=>[d.tiers?'Bonus savings':'Time deposit',d.bank,d.cur,d.amt,d.rate,d.basis,d.start,d.end,interest(d),d.closed?(d.rolled?'Rolled over':'Closed'):'Running',d.closed,d.got,(d.tiers||[]).map(t=>t.from+' to '+t.to+': '+t.rate+'%').join('; '),d.note])];
+  try{await saveFile('time-deposits-'+today()+'.csv',new Blob(['\ufeff'+rows.map(r=>r.map(t).join(',')).join('\r\n')],{type:'text/csv'}))}catch{toast('The file was not saved.',null)}};
+
+// ---- storage: one JSON value in this browser's localStorage: {docs:{id:data}} ----
+const KEY='time-deposits-v1';
+const load=()=>{const t=localStorage.getItem(KEY);const o=t?JSON.parse(t):{docs:{}};if(!o||typeof o.docs!=='object')throw Error('bad data');return o.docs};
+const store=docs=>{localStorage.setItem(KEY,JSON.stringify({docs}));sync()};
+const valid=x=>x&&typeof x.bank==='string'&&x.bank&&CUR.includes(x.cur)&&x.amt>0&&x.rate>=0&&[360,365].includes(x.basis)&&isDate(x.start)&&isDate(x.end)&&(!x.tiers||Array.isArray(x.tiers)&&x.tiers.length&&x.tiers.every(t=>isDate(t.from)&&isDate(t.to)&&t.rate>=0))&&(!x.closed||isDate(x.closed)&&x.got>=0);
+const isDate=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\d$/.test(t)&&ds(dn(t))===t;
+function sync(){const docs=load(),f=docs.fx;own=f?.rates&&f.date?f:null;items=Object.entries(docs).filter(([k,x])=>k!=='fx'&&valid(x)).map(([id,x])=>({...x,id}));render()}
+db={doc:p=>{const id=p.split('/').pop();return{set:async v=>{const d=load();d[id]=v;store(d)},delete:async()=>{const d=load();delete d[id];store(d)}}}};base='local';
+addEventListener('storage',e=>{if(e.key===KEY)try{sync()}catch{}});
+
+// ---- files ----
+async function saveFile(name,blob){
+  const f=new File([blob],name,{type:blob.type});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function showBackup(){let d=null;try{d=localStorage.getItem('td-backup')}catch{}$('lastb').textContent=!items.length?'':isDate(d)?'Last backup: '+show(d)+'.':'You have no backup yet.'}
+$('backup').onclick=async()=>{try{await saveFile('time-deposits-backup-'+today()+'.json',new Blob([JSON.stringify({app:'time-deposits',version:1,docs:load()},null,1)],{type:'application/json'}));localStorage.setItem('td-backup',today());showBackup()}catch{toast('The backup was not saved.',null)}};
+function parseCsv(t){const rows=[[]];let c='',q=false;t=t.replace(/^\ufeff/,'');
+  for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+    else if(x==='"')q=true;else if(x===','){rows.at(-1).push(c);c=''}else if(x==='\n'){rows.at(-1).push(c);c='';rows.push([])}else if(x!=='\r')c+=x}
+  rows.at(-1).push(c);return rows.filter(l=>l.some(Boolean))}
+function fromCsv(text){const [h,...rows]=parseCsv(text);if(!h?.includes('Bank')||!h.includes('Maturity'))throw Error('format');
+  return rows.map(l=>{const g=k=>{const v=l[h.indexOf(k)]??'';return /^'[=+\-@]/.test(v)?v.slice(1):v};
+    const d={bank:g('Bank'),cur:g('Currency'),amt:Number(g('Amount')),rate:Number(g('Rate %')),basis:Number(g('Days in year')),start:g('Start'),end:g('Maturity'),note:g('Note'),quoted:null};
+    if(g('Rate periods'))d.tiers=g('Rate periods').split('; ').map(p=>{const m=p.match(/^(\S+) to (\S+): ([\d.]+)%$/);return m?{from:m[1],to:m[2],rate:Number(m[3])}:{}});
+    if(g('Closed on')){d.closed=g('Closed on');d.got=Number(g('Interest received'));d.rolled=g('Status')==='Rolled over'}
+    if(!valid(d))return null;const e=Number(g('Expected interest'));if(g('Expected interest')!==''&&e!==worked(d))d.quoted=e;return d})}
+const same=d=>[d.bank,d.cur,d.amt,d.start,d.end,d.tiers?1:0].join('|');
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+  try{const t=await f.text(),docs=load(),before={...docs},seen=new Set(Object.values(docs).filter(valid).map(same));let list,rates;
+    if(/^\s*\{/.test(t)){const o=JSON.parse(t);if(o.app!=='time-deposits'||!o.docs)throw Error('format');rates=o.docs.fx;list=Object.entries(o.docs).filter(([k])=>k!=='fx').map(([,x])=>valid(x)?x:null)}
+    else list=fromCsv(t);
+    let n=0,dup=0,bad=0;for(const d of list){if(!d)bad++;else if(seen.has(same(d)))dup++;else{docs[newId()]=d;n++}}
+    if(rates?.date&&!docs.fx&&FX.every(c=>rates.rates?.[c]>0))docs.fx=rates;
+    store(docs);toast(plural(n,'deposit')+' imported.'+(dup?' '+plural(dup,'duplicate')+' skipped.':'')+(bad?' '+plural(bad,'row')+' could not be read.':''),n?async()=>store(before):null)}
+  catch{toast("That file couldn't be imported. Choose a backup or CSV exported from this app.",null)}};
+
+// ---- start ----
+async function freshRates(){
+  try{const c=JSON.parse(localStorage.getItem('td-rates'));if(isDate(c?.date)&&c.date>=MARKET.date&&FX.every(k=>c.rates[k]>0)){MARKET=c;render()}}catch{}
+  try{if(localStorage.getItem('td-rates-try')===today()&&MARKET.date===today())return;
+    const j=await(await fetch('https://open.er-api.com/v6/latest/HKD')).json();if(j.result!=='success')return;
+    const rates={};for(const c of FX){if(!(j.rates[c]>0))return;rates[c]=Number((1/j.rates[c]).toPrecision(5))}
+    MARKET={date:ds(Math.floor(j.time_last_update_unix/86400)),rates};render();
+    localStorage.setItem('td-rates',JSON.stringify(MARKET));localStorage.setItem('td-rates-try',today())}catch{}}
+try{loaded=true;sync();$('add').disabled=false;navigator.storage?.persist?.().catch(()=>{});freshRates()}
+catch{loaded=false;$('empty').hidden=true;$('next').textContent='Your saved records could not be read. Check that this browser allows site data, and that you are not in private browsing.'}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let day=today();setInterval(()=>{if(day!==today()){day=today();if(loaded)render()}},60000);
+}
+</script>
+</body>
+</html>
