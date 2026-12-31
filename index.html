@@ -95,6 +95,30 @@ input,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid light-
 </main>
 
 <style>
+#mtools{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr;gap:12px 14px;margin:18px 0 12px}#mtools label{font-size:14px;font-weight:500}#mtools input,#mtools select{margin-top:4px;font-size:16px;font-weight:400}
+.picks{display:flex;flex-wrap:wrap;gap:2px 20px;border:0;padding:0;margin:0}.picks label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}.picks input{width:20px;height:20px;min-height:0;accent-color:var(--hot)}
+.offer{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1.3fr) auto;gap:8px 24px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.offer h3{font-size:19px}.offer a{color:inherit}.offer .fig{font-size:24px}.offer .track{height:14px;margin:6px 0}
+.warn{color:var(--hottext);font-size:14px;font-weight:500}
+.ended .fig,.ended h3{color:var(--soft)}.ended .track i{background:var(--soft)}
+@media(max-width:640px){#mtools{grid-template-columns:repeat(2,minmax(0,1fr))}#mtools label:first-child{grid-column:1/-1}.offer{grid-template-columns:minmax(0,1fr)}.offer button{justify-self:start}}
+</style>
+<section class="band" id="compare" style="padding-top:8px">
+  <h2>Compare rates</h2>
+  <p style="margin-top:8px;max-width:70ch">See what each bank's offer would pay when a deposit ends. <span id="mchecked"></span></p>
+  <div id="mtools">
+    <label>Money to place<select id="mdep"></select></label>
+    <label>Amount<input id="mamt" inputmode="decimal" autocomplete="off"></label>
+    <label>Currency<select id="mcur"><option>HKD</option><option>USD</option></select></label>
+    <label>Term<select id="mterm"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="9">9 months</option><option value="12">12 months</option><option value="24">24 months</option></select></label>
+  </div>
+  <fieldset class="picks" id="mbanks" aria-label="Banks to show"></fieldset>
+  <div class="picks"><label><input type="checkbox" id="mnew" checked>Include offers for new customers only</label></div>
+  <div id="mlist" aria-live="polite"></div>
+  <p class="soft" style="margin-top:14px;max-width:70ch">Sorted by interest only, not a recommendation. Rates and conditions change, so confirm with the bank before you move money. "New funds" usually means money that isn't already at that bank.</p>
+</section>
+
+<style>
 .hist{background:var(--track)}
 #years{display:flex;flex-wrap:wrap;gap:16px 40px;margin:18px 0}
 #years .fig{font-size:28px}
@@ -244,6 +268,7 @@ function render(){
     <div class="track" role="img" aria-label="${esc(show(d.start)+' to '+show(d.end))}">${(d.tiers?segs(d):[{a:s,z:e}]).map(x=>`<i style="left:${pc(x.a)}%;width:calc(${pc(x.z)-pc(x.a)}% - ${d.tiers?2:0}px)"></i>`).join('')}<b style="left:${pc(T)}%"></b></div>
     <div><p class="when">${left>0?plural(left,'day')+' left':d.tiers?'Bonus period ended':left===0?'Matures today':'Matured '+plural(-left,'day')+' ago'}</p><p>${d.tiers?'Until ':''}${esc(show(d.end))}</p>${!d.tiers&&left>=0&&(wd===0||wd===6)?'<p class="soft">Weekend, so check the payout day</p>':''}<p class="num">+ ${esc(money(interest(d),d.cur))}</p></div>
     <div class="row acts"><button data-a="edit" data-i="${esc(d.id)}">Edit</button>${left<=14?`<button data-a="roll" data-i="${esc(d.id)}">Roll over</button>`:''}<button data-a="close" data-i="${esc(d.id)}">${left>0?'Close early':'Close'}</button></div></article>`}).join('')||(run.length?'<p style="padding:24px 0">No deposits match. Clear the search or currency filter.</p>':'');
+  renderCompare();
   // history
   $('hist').hidden=!old.length;
   const yr={};old.forEach(d=>{const k=d.closed.slice(0,4);(yr[k]??={});yr[k][d.cur]=(yr[k][d.cur]||0)+d.got});
@@ -251,6 +276,51 @@ function render(){
   $('olds').innerHTML=old.map(d=>`<div class="old"><div><strong>${esc(d.bank)}</strong><p class="num">${esc(money(d.amt,d.cur))} at ${esc(d.rate)}%${d.tiers?' average':''}</p></div><p class="soft">${d.rolled?'Rolled over':'Closed'} ${esc(show(d.closed))}</p><p class="num">+ ${esc(money(d.got,d.cur))}</p><button data-a="reopen" data-i="${esc(d.id)}">Reopen</button></div>`).join('');
   $('banks').innerHTML=[...new Set(items.map(d=>d.bank))].map(b=>`<option value="${esc(b)}">`).join('');
 }
+
+// ---- compare rates: offers come from rates.json beside this page ----
+const isoDay=v=>/^\d{4}-\d\d-\d\d$/.test(v||'')?v:'';
+let RATES=null,ratesFailed=false,mset={off:[],isNew:true,term:'3'},mdepPick,mfilled;
+try{mset={...mset,...JSON.parse(localStorage.getItem('td-compare')||'{}')}}catch{}
+const ALIAS={'HSBC':/hsbc|滙豐|汇丰|匯豐/i,'Standard Chartered':/standard|chartered|渣打|\bsc(b)?\b/i,'Mox':/mox/i,'Citibank':/citi|花旗/i,'Bank of East Asia (BEA)':/\bbea\b|east asia|東亞|东亚/i,'Bank of China (HK)':/bank of china|boc|中銀|中国银行|中國銀行/i};
+function renderCompare(){
+  const T=dn(today()),run=running().filter(d=>d.cur==='HKD'||d.cur==='USD').sort((a,b)=>over(a)-over(b));
+  const pick=mdepPick===undefined?(run[0]?.id||''):run.some(d=>d.id===mdepPick)?mdepPick:'',dep=run.find(d=>d.id===pick);
+  $('mdep').innerHTML=run.map(d=>`<option value="${esc(d.id)}">${esc(d.bank+' '+money(d.amt,d.cur)+', '+(over(d)>T?'ends ':'ended ')+short(dn(d.end)))}</option>`).join('')+'<option value="">Another amount</option>';
+  $('mdep').value=pick;
+  const tag=dep?JSON.stringify([dep.id,dep.amt,interest(dep)]):'other';
+  if(mfilled!==tag){if(dep){$('mamt').value=comma(round(dep.amt+interest(dep),dep.cur));$('mcur').value=dep.cur}else if(!$('mamt').value)$('mamt').value='100,000';mfilled=tag}
+  if(!RATES){$('mchecked').textContent='';$('mlist').innerHTML=`<p style="padding:18px 0">${ratesFailed?'The rates list could not be loaded. Reload the page to try again.':'Loading rates…'}</p>`;return}
+  const age=T-dn(RATES.checked);$('mchecked').textContent='Rates last checked '+show(RATES.checked)+'.'+(age>14?' That was '+age+' days ago, so they may be out of date.':'');
+  const amt=num($('mamt').value),cur=$('mcur').value,term=$('mterm').value;
+  if(!(amt>0)){$('mlist').innerHTML='<p style="padding:18px 0">Enter an amount above zero.</p>';return}
+  const from=dep?ds(Math.max(over(dep),T)):today(),to=addTerm(from,term+'m'),basis=B365.includes(cur)?365:360,pay=x=>calc(amt,x,from,to,basis,cur);
+  const all=RATES.offers.filter(o=>o.cur===cur&&o.rates[term]>0&&!mset.off.includes(o.bank)&&(mset.isNew||!o.newCustomer));
+  const fits=o=>hk(amt,cur)>=hk(o.min,o.minCur)&&(!o.max||hk(amt,cur)<=hk(o.max,o.minCur));
+  const ended=o=>o.until&&dn(o.until)<T;
+  const l=all.filter(fits).map(o=>({o,rate:o.rates[term],i:pay(o.rates[term]),end:ended(o)})).sort((a,b)=>a.end-b.end||b.i-a.i),top=Math.max(...l.map(x=>x.i),1);
+  const base=dep&&!dep.quoted?dep.rate:null,small=all.length-l.length;
+  shown=l;shownDep=dep;
+  $('mlist').innerHTML=(l.map((x,n)=>{const o=x.o,own=dep&&ALIAS[o.bank]?.test(dep.bank),diff=base===null?null:round(x.i-pay(base),cur);
+    return `<article class="offer${x.end?' ended':''}"><div><h3>${esc(o.bank)}</h3><p>${esc(o.name)}</p><p class="soft">${esc(o.cond)} Minimum ${esc(money(o.min,o.minCur))}${o.max?', maximum '+esc(money(o.max,o.minCur)):''}.</p>
+    ${isoDay(o.seen)&&T-dn(o.seen)>14?'<p class="warn">This rate has not been confirmed for over 14 days.</p>':''}${own&&!o.existing?'<p class="warn">Your money is already at this bank, so it may not count as new funds.</p>':''}${x.end?`<p class="warn">This offer ended ${esc(show(o.until))}. Check for a new rate.</p>`:''}
+    <p class="soft">${o.dated?'Bank\'s rate date: '+esc(show(o.dated)):'The bank\'s page gives no rate date'}. Last checked: ${esc(show(isoDay(o.seen)||RATES.checked))}. ${/^https:\/\//.test(o.url)?`<a href="${esc(o.url)}" target="_blank" rel="noopener">Bank's page</a>`:''}</p></div>
+    <div><p class="fig num">${x.rate.toLocaleString('en-HK',{minimumFractionDigits:2,maximumFractionDigits:3})}%</p><div class="track"><i style="left:0;width:${x.i/top*100}%"></i></div><p class="num"><strong>+ ${esc(money(x.i,cur))}</strong></p>${diff===null?'':`<p class="soft num">${diff===0?'Same as':esc(money(Math.abs(diff),cur))+(diff>0?' more than':' less than')} your current ${esc(base)}%</p>`}</div>
+    <button data-m="${n}">Use this offer</button></article>`}).join('')||'<p style="padding:18px 0">No offers recorded for this currency, term, amount and choice of banks.</p>')+(small?`<p class="soft" style="padding-top:12px;border-top:1px solid var(--line)">${plural(small,'offer')} not shown because the amount is outside the bank's limits.</p>`:'');
+}
+let shown=[],shownDep=null;
+const saveCmp=()=>{mset.term=$('mterm').value;mset.isNew=$('mnew').checked;try{localStorage.setItem('td-compare',JSON.stringify(mset))}catch{}renderCompare()};
+$('mdep').onchange=()=>{mdepPick=$('mdep').value;renderCompare()};
+$('mamt').oninput=()=>renderCompare();$('mcur').onchange=$('mterm').onchange=$('mnew').onchange=saveCmp;
+$('mamt').onblur=()=>{const n=num($('mamt').value);if(n>0)$('mamt').value=comma(n)};
+$('mterm').value=mset.term;if(!$('mterm').value)$('mterm').value='3';$('mnew').checked=mset.isNew;
+$('mbanks').onchange=e=>{const b=e.target.value;mset.off=e.target.checked?mset.off.filter(x=>x!==b):[...mset.off,b];saveCmp()};
+$('mlist').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!loaded)return;const x=shown[b.dataset.m],d=shownDep;
+  const amount=$('mamt').value,cur=$('mcur').value,t=$('mterm').value+'m';
+  if(d&&over(d)-dn(today())<=14)openForm(null,d);else openForm();
+  $('kind').value='time';setKind();$('bank').value=x.o.bank;$('cur').value=cur;$('amt').value=amount;$('rate').value=x.rate;$('basis').value=B365.includes(cur)?'365':'360';$('quoted').value='';$('note').value=x.o.name;
+  $('term').value=[...$('term').options].some(o=>o.value===t)?t:'x';$('end').value=addTerm($('start').value,t);preview()};
+fetch('rates.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{RATES=j;
+  $('mbanks').innerHTML=[...new Set(j.offers.map(o=>o.bank))].map((b,n)=>`<label><input type="checkbox" id="mb${n}" value="${esc(b)}"${mset.off.includes(b)?'':' checked'}>${esc(b)}</label>`).join('');renderCompare()}).catch(()=>{ratesFailed=true;renderCompare()});
 
 function toast(msg,fn){$('tmsg').textContent=msg;undoFn=fn;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,9000)}
 $('undo').onclick=async()=>{const f=undoFn;undoFn=null;$('toast').hidden=true;if(f)try{await f()}catch{toast("Couldn't undo. Your browser may be blocking storage or be out of space.",null)}};

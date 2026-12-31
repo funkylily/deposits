@@ -1,0 +1,399 @@
+{
+ "checked": "2026-12-31",
+ "offers": [
+  {
+   "bank": "HSBC",
+   "name": "RewardCash offer",
+   "cur": "HKD",
+   "rates": {
+    "3": 3.3,
+    "6": 2.2
+   },
+   "min": 10000,
+   "minCur": "HKD",
+   "url": "https://www.hsbc.com.hk/accounts/offers/deposits/",
+   "cond": "New funds, placed in the HSBC HK app. Part of this rate is RewardCash paid upfront, counted as HKD 1 each.",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "HSBC",
+   "name": "RewardCash offer, HSBC One and others",
+   "cur": "USD",
+   "rates": {
+    "3": 3.755,
+    "6": 3.1
+   },
+   "min": 2000,
+   "minCur": "USD",
+   "url": "https://www.hsbc.com.hk/accounts/offers/deposits/",
+   "cond": "New funds, placed in the HSBC HK app. Part of this rate is RewardCash paid upfront, counted as HKD 1 each.",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "HSBC",
+   "name": "RewardCash offer, Premier",
+   "cur": "USD",
+   "rates": {
+    "3": 4.005,
+    "6": 3.3
+   },
+   "min": 2000,
+   "minCur": "USD",
+   "url": "https://www.hsbc.com.hk/accounts/offers/deposits/",
+   "cond": "New funds, placed in the HSBC HK app. Part of this rate is RewardCash paid upfront, counted as HKD 1 each. Premier or Premier Elite customers only.",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "HSBC",
+   "name": "Standard online offer",
+   "cur": "HKD",
+   "rates": {
+    "3": 2.4,
+    "6": 2.2
+   },
+   "min": 10000,
+   "minCur": "HKD",
+   "url": "https://www.hsbc.com.hk/accounts/offers/deposits/",
+   "cond": "New funds, placed online.",
+   "dated": "2026-12-30",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "HSBC",
+   "name": "Standard online offer, HSBC One and others",
+   "cur": "USD",
+   "rates": {
+    "3": 3.1,
+    "6": 3.1,
+    "12": 3.1
+   },
+   "min": 2000,
+   "minCur": "USD",
+   "url": "https://www.hsbc.com.hk/accounts/offers/deposits/",
+   "cond": "New funds, placed online.",
+   "dated": "2026-12-30",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "HSBC",
+   "name": "Standard online offer, Premier",
+   "cur": "USD",
+   "rates": {
+    "3": 3.3,
+    "6": 3.3,
+    "12": 3.3
+   },
+   "min": 2000,
+   "minCur": "USD",
+   "url": "https://www.hsbc.com.hk/accounts/offers/deposits/",
+   "cond": "New funds, placed online. Premier or Premier Elite customers only.",
+   "dated": "2026-12-30",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Standard Chartered",
+   "name": "Online offer",
+   "cur": "HKD",
+   "rates": {
+    "3": 2.4,
+    "6": 2.4,
+    "12": 3.1
+   },
+   "min": 10000,
+   "minCur": "HKD",
+   "url": "https://www.sc.com/hk/deposits/online-time-deposit/",
+   "cond": "New funds, placed in SC Mobile or Online Banking.",
+   "dated": "2026-12-01",
+   "until": "2026-12-31",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Standard Chartered",
+   "name": "Online offer",
+   "cur": "USD",
+   "rates": {
+    "3": 3.3,
+    "6": 3.4,
+    "12": 3.4
+   },
+   "min": 2000,
+   "minCur": "USD",
+   "url": "https://www.sc.com/hk/deposits/online-time-deposit/",
+   "cond": "New funds, placed in SC Mobile or Online Banking.",
+   "dated": "2026-12-01",
+   "until": "2026-12-31",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Mox",
+   "name": "New funds offer",
+   "cur": "HKD",
+   "rates": {
+    "3": 2.8,
+    "6": 2.8,
+    "9": 2.8,
+    "12": 2.8,
+    "24": 2.8
+   },
+   "min": 1,
+   "minCur": "HKD",
+   "url": "https://mox.com/promotions/time-deposit/",
+   "cond": "New funds. The page does not confirm the minimum for this rate, so check in the app.",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Mox",
+   "name": "New funds offer",
+   "cur": "USD",
+   "rates": {
+    "1": 3.35,
+    "3": 3.9,
+    "6": 4,
+    "9": 4,
+    "12": 4
+   },
+   "min": 1,
+   "minCur": "USD",
+   "url": "https://mox.com/promotions/time-deposit/",
+   "cond": "New funds. The page does not confirm the minimum for this rate, so check in the app.",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Citibank",
+   "name": "New Citigold customers",
+   "cur": "HKD",
+   "rates": {
+    "3": 3.0
+   },
+   "min": 50000,
+   "minCur": "HKD",
+   "url": "https://www.citibank.com.hk/english/personal-banking/interest-and-foreign-exchange-rates/",
+   "cond": "New Citigold customers with no Citibank account in the past 12 months. Must join its wealth management service and book through a relationship manager. Private Clients get 0.1% more.",
+   "max": 2000000,
+   "newCustomer": true,
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Citibank",
+   "name": "New Citigold customers with investments",
+   "cur": "HKD",
+   "rates": {
+    "3": 3.2
+   },
+   "min": 50000,
+   "minCur": "HKD",
+   "url": "https://www.citibank.com.hk/english/personal-banking/interest-and-foreign-exchange-rates/",
+   "cond": "New Citigold customers with no Citibank account in the past 12 months. Must join its wealth management service and book through a relationship manager. Private Clients get 0.1% more. Also needs HKD 78,000 or more in investments or insurance.",
+   "max": 2000000,
+   "newCustomer": true,
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Citibank",
+   "name": "New Citigold customers",
+   "cur": "USD",
+   "rates": {
+    "3": 3.9
+   },
+   "min": 50000,
+   "minCur": "HKD",
+   "url": "https://www.citibank.com.hk/english/personal-banking/interest-and-foreign-exchange-rates/",
+   "cond": "New Citigold customers with no Citibank account in the past 12 months. Must join its wealth management service and book through a relationship manager. Private Clients get 0.1% more.",
+   "max": 2000000,
+   "newCustomer": true,
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Citibank",
+   "name": "New Citigold customers with investments",
+   "cur": "USD",
+   "rates": {
+    "3": 4.1
+   },
+   "min": 50000,
+   "minCur": "HKD",
+   "url": "https://www.citibank.com.hk/english/personal-banking/interest-and-foreign-exchange-rates/",
+   "cond": "New Citigold customers with no Citibank account in the past 12 months. Must join its wealth management service and book through a relationship manager. Private Clients get 0.1% more. Also needs HKD 78,000 or more in investments or insurance.",
+   "max": 2000000,
+   "newCustomer": true,
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Bank of China (HK)",
+   "name": "New funds offer",
+   "cur": "HKD",
+   "rates": {
+    "3": 2.4,
+    "6": 2.4
+   },
+   "min": 10000,
+   "minCur": "HKD",
+   "url": "https://www.bochk.com/en/deposits/promotion/timedeposits.html",
+   "cond": "New funds, compared with your balance at the end of last month. Placed online or in the app.",
+   "dated": "2026-08-04",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Bank of China (HK)",
+   "name": "New funds offer, most customers",
+   "cur": "USD",
+   "rates": {
+    "3": 3.1,
+    "6": 3.1
+   },
+   "min": 1000,
+   "minCur": "USD",
+   "url": "https://www.bochk.com/en/deposits/promotion/timedeposits.html",
+   "cond": "New funds, compared with your balance at the end of last month. Placed online or in the app.",
+   "dated": "2026-08-04",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Bank of China (HK)",
+   "name": "New funds offer, Wealth Management",
+   "cur": "USD",
+   "rates": {
+    "3": 3.3,
+    "6": 3.3
+   },
+   "min": 1000,
+   "minCur": "USD",
+   "url": "https://www.bochk.com/en/deposits/promotion/timedeposits.html",
+   "cond": "New funds, compared with your balance at the end of last month. Placed online or in the app. Private Wealth or Wealth Management customers only.",
+   "dated": "2026-08-04",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Bank of East Asia (BEA)",
+   "name": "BEA GOAL and other accounts, new funds",
+   "cur": "HKD",
+   "rates": {
+    "3": 3.25,
+    "6": 3.25,
+    "12": 3.25
+   },
+   "min": 1000,
+   "minCur": "HKD",
+   "url": "https://www.hkbea.com/html/en/bea-personal-banking-supremegold-time-deposit.html",
+   "cond": "New funds, compared with your balance 15 days earlier. New deposits only, not renewals. Placed in BEA Online or BEA Mobile.",
+   "dated": "2026-12-24",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Bank of East Asia (BEA)",
+   "name": "BEA GOAL and other accounts, existing funds",
+   "cur": "HKD",
+   "rates": {
+    "3": 3.2,
+    "6": 3.2,
+    "12": 3.2
+   },
+   "min": 1000,
+   "minCur": "HKD",
+   "url": "https://www.hkbea.com/html/en/bea-personal-banking-supremegold-time-deposit.html",
+   "cond": "For money already at BEA. New deposits only, not renewals. Placed in BEA Online or BEA Mobile.",
+   "dated": "2026-12-24",
+   "existing": true,
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Bank of East Asia (BEA)",
+   "name": "SupremeGold, new funds",
+   "cur": "HKD",
+   "rates": {
+    "3": 3.3,
+    "6": 3.3,
+    "12": 3.3
+   },
+   "min": 10000,
+   "minCur": "HKD",
+   "url": "https://www.hkbea.com/html/en/bea-personal-banking-supremegold-time-deposit.html",
+   "cond": "New funds, compared with your balance 15 days earlier. New deposits only, not renewals. Placed in BEA Online or BEA Mobile. SupremeGold customers only. The page is unclear about the minimum.",
+   "dated": "2026-12-24",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Bank of East Asia (BEA)",
+   "name": "SupremeGold, existing funds",
+   "cur": "HKD",
+   "rates": {
+    "3": 3.25,
+    "6": 3.25,
+    "12": 3.25
+   },
+   "min": 10000,
+   "minCur": "HKD",
+   "url": "https://www.hkbea.com/html/en/bea-personal-banking-supremegold-time-deposit.html",
+   "cond": "For money already at BEA. New deposits only, not renewals. Placed in BEA Online or BEA Mobile. SupremeGold customers only. The page is unclear about the minimum.",
+   "dated": "2026-12-24",
+   "existing": true,
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Bank of East Asia (BEA)",
+   "name": "BEA GOAL and other accounts, new funds",
+   "cur": "USD",
+   "rates": {
+    "3": 3.85,
+    "6": 3.9,
+    "12": 3.95
+   },
+   "min": 1000,
+   "minCur": "USD",
+   "url": "https://www.hkbea.com/html/en/bea-personal-banking-supremegold-time-deposit.html",
+   "cond": "New funds, compared with your balance 15 days earlier. New deposits only, not renewals. Placed in BEA Online or BEA Mobile.",
+   "dated": "2026-12-24",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Bank of East Asia (BEA)",
+   "name": "BEA GOAL and other accounts, existing funds",
+   "cur": "USD",
+   "rates": {
+    "3": 3.8,
+    "6": 3.85,
+    "12": 3.9
+   },
+   "min": 1000,
+   "minCur": "USD",
+   "url": "https://www.hkbea.com/html/en/bea-personal-banking-supremegold-time-deposit.html",
+   "cond": "For money already at BEA. New deposits only, not renewals. Placed in BEA Online or BEA Mobile.",
+   "dated": "2026-12-24",
+   "existing": true,
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Bank of East Asia (BEA)",
+   "name": "SupremeGold, new funds",
+   "cur": "USD",
+   "rates": {
+    "3": 3.9,
+    "6": 3.95,
+    "12": 4
+   },
+   "min": 1000,
+   "minCur": "USD",
+   "url": "https://www.hkbea.com/html/en/bea-personal-banking-supremegold-time-deposit.html",
+   "cond": "New funds, compared with your balance 15 days earlier. New deposits only, not renewals. Placed in BEA Online or BEA Mobile. SupremeGold customers only.",
+   "dated": "2026-12-24",
+   "seen": "2026-12-31"
+  },
+  {
+   "bank": "Bank of East Asia (BEA)",
+   "name": "SupremeGold, existing funds",
+   "cur": "USD",
+   "rates": {
+    "3": 3.85,
+    "6": 3.9,
+    "12": 3.95
+   },
+   "min": 1000,
+   "minCur": "USD",
+   "url": "https://www.hkbea.com/html/en/bea-personal-banking-supremegold-time-deposit.html",
+   "cond": "For money already at BEA. New deposits only, not renewals. Placed in BEA Online or BEA Mobile. SupremeGold customers only.",
+   "dated": "2026-12-24",
+   "existing": true,
+   "seen": "2026-12-31"
+  }
+ ]
+}

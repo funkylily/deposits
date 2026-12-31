@@ -1,5 +1,5 @@
 // Keeps a copy of the app so it opens offline. Online, the newest files are always used.
-const CACHE='time-deposits-1',FILES=['./','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const CACHE='time-deposits-2',FILES=['./','rates.json','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
