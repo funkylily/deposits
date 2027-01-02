@@ -1,5 +1,5 @@
 {
- "checked": "2027-01-01",
+ "checked": "2027-01-02",
  "offers": [
   {
    "bank": "HSBC",
@@ -13,7 +13,7 @@
    "minCur": "HKD",
    "url": "https://www.hsbc.com.hk/accounts/offers/deposits/",
    "cond": "New funds, placed in the HSBC HK app. Part of this rate is RewardCash paid upfront, counted as HKD 1 each.",
-   "seen": "2026-12-31"
+   "seen": "2027-01-01"
   },
   {
    "bank": "HSBC",
@@ -27,7 +27,7 @@
    "minCur": "USD",
    "url": "https://www.hsbc.com.hk/accounts/offers/deposits/",
    "cond": "New funds, placed in the HSBC HK app. Part of this rate is RewardCash paid upfront, counted as HKD 1 each.",
-   "seen": "2026-12-31"
+   "seen": "2027-01-01"
   },
   {
    "bank": "HSBC",
@@ -41,7 +41,7 @@
    "minCur": "USD",
    "url": "https://www.hsbc.com.hk/accounts/offers/deposits/",
    "cond": "New funds, placed in the HSBC HK app. Part of this rate is RewardCash paid upfront, counted as HKD 1 each. Premier or Premier Elite customers only.",
-   "seen": "2026-12-31"
+   "seen": "2027-01-01"
   },
   {
    "bank": "HSBC",
@@ -56,7 +56,7 @@
    "url": "https://www.hsbc.com.hk/accounts/offers/deposits/",
    "cond": "New funds, placed online.",
    "dated": "2026-12-30",
-   "seen": "2026-12-31"
+   "seen": "2027-01-01"
   },
   {
    "bank": "HSBC",
@@ -72,7 +72,7 @@
    "url": "https://www.hsbc.com.hk/accounts/offers/deposits/",
    "cond": "New funds, placed online.",
    "dated": "2026-12-30",
-   "seen": "2026-12-31"
+   "seen": "2027-01-01"
   },
   {
    "bank": "HSBC",
@@ -88,7 +88,7 @@
    "url": "https://www.hsbc.com.hk/accounts/offers/deposits/",
    "cond": "New funds, placed online. Premier or Premier Elite customers only.",
    "dated": "2026-12-30",
-   "seen": "2026-12-31"
+   "seen": "2027-01-01"
   },
   {
    "bank": "Standard Chartered",
@@ -105,7 +105,7 @@
    "cond": "New funds, placed in SC Mobile or Online Banking.",
    "dated": "2026-12-01",
    "until": "2026-12-31",
-   "seen": "2026-12-31"
+   "seen": "2027-01-01"
   },
   {
    "bank": "Standard Chartered",
@@ -122,7 +122,7 @@
    "cond": "New funds, placed in SC Mobile or Online Banking.",
    "dated": "2026-12-01",
    "until": "2026-12-31",
-   "seen": "2026-12-31"
+   "seen": "2027-01-01"
   },
   {
    "bank": "Mox",
@@ -139,7 +139,7 @@
    "minCur": "HKD",
    "url": "https://mox.com/promotions/time-deposit/",
    "cond": "New funds. The page does not confirm the minimum for this rate, so check in the app.",
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Mox",
@@ -156,7 +156,7 @@
    "minCur": "USD",
    "url": "https://mox.com/promotions/time-deposit/",
    "cond": "New funds. The page does not confirm the minimum for this rate, so check in the app.",
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Citibank",
@@ -171,7 +171,7 @@
    "cond": "New Citigold customers with no Citibank account in the past 12 months. Must join its wealth management service and book through a relationship manager. Private Clients get 0.1% more.",
    "max": 2000000,
    "newCustomer": true,
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Citibank",
@@ -186,7 +186,7 @@
    "cond": "New Citigold customers with no Citibank account in the past 12 months. Must join its wealth management service and book through a relationship manager. Private Clients get 0.1% more. Also needs HKD 78,000 or more in investments or insurance.",
    "max": 2000000,
    "newCustomer": true,
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Citibank",
@@ -201,7 +201,7 @@
    "cond": "New Citigold customers with no Citibank account in the past 12 months. Must join its wealth management service and book through a relationship manager. Private Clients get 0.1% more.",
    "max": 2000000,
    "newCustomer": true,
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Citibank",
@@ -216,7 +216,7 @@
    "cond": "New Citigold customers with no Citibank account in the past 12 months. Must join its wealth management service and book through a relationship manager. Private Clients get 0.1% more. Also needs HKD 78,000 or more in investments or insurance.",
    "max": 2000000,
    "newCustomer": true,
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Bank of China (HK)",
@@ -230,8 +230,8 @@
    "minCur": "HKD",
    "url": "https://www.bochk.com/en/deposits/promotion/timedeposits.html",
    "cond": "New funds, compared with your balance at the end of last month. Placed online or in the app.",
-   "dated": "2026-08-04",
-   "seen": "2026-12-31"
+   "dated": "2027-01-02",
+   "seen": "2027-01-02"
   },
   {
    "bank": "Bank of China (HK)",
@@ -245,8 +245,8 @@
    "minCur": "USD",
    "url": "https://www.bochk.com/en/deposits/promotion/timedeposits.html",
    "cond": "New funds, compared with your balance at the end of last month. Placed online or in the app.",
-   "dated": "2026-08-04",
-   "seen": "2026-12-31"
+   "dated": "2027-01-02",
+   "seen": "2027-01-02"
   },
   {
    "bank": "Bank of China (HK)",
@@ -260,8 +260,8 @@
    "minCur": "USD",
    "url": "https://www.bochk.com/en/deposits/promotion/timedeposits.html",
    "cond": "New funds, compared with your balance at the end of last month. Placed online or in the app. Private Wealth or Wealth Management customers only.",
-   "dated": "2026-08-04",
-   "seen": "2026-12-31"
+   "dated": "2027-01-02",
+   "seen": "2027-01-02"
   },
   {
    "bank": "Bank of East Asia (BEA)",
@@ -277,7 +277,7 @@
    "url": "https://www.hkbea.com/html/en/bea-personal-banking-supremegold-time-deposit.html",
    "cond": "New funds, compared with your balance 15 days earlier. New deposits only, not renewals. Placed in BEA Online or BEA Mobile.",
    "dated": "2026-12-24",
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Bank of East Asia (BEA)",
@@ -294,7 +294,7 @@
    "cond": "For money already at BEA. New deposits only, not renewals. Placed in BEA Online or BEA Mobile.",
    "dated": "2026-12-24",
    "existing": true,
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Bank of East Asia (BEA)",
@@ -310,7 +310,7 @@
    "url": "https://www.hkbea.com/html/en/bea-personal-banking-supremegold-time-deposit.html",
    "cond": "New funds, compared with your balance 15 days earlier. New deposits only, not renewals. Placed in BEA Online or BEA Mobile. SupremeGold customers only. The page is unclear about the minimum.",
    "dated": "2026-12-24",
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Bank of East Asia (BEA)",
@@ -327,7 +327,7 @@
    "cond": "For money already at BEA. New deposits only, not renewals. Placed in BEA Online or BEA Mobile. SupremeGold customers only. The page is unclear about the minimum.",
    "dated": "2026-12-24",
    "existing": true,
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Bank of East Asia (BEA)",
@@ -343,7 +343,7 @@
    "url": "https://www.hkbea.com/html/en/bea-personal-banking-supremegold-time-deposit.html",
    "cond": "New funds, compared with your balance 15 days earlier. New deposits only, not renewals. Placed in BEA Online or BEA Mobile.",
    "dated": "2026-12-24",
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Bank of East Asia (BEA)",
@@ -360,7 +360,7 @@
    "cond": "For money already at BEA. New deposits only, not renewals. Placed in BEA Online or BEA Mobile.",
    "dated": "2026-12-24",
    "existing": true,
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Bank of East Asia (BEA)",
@@ -376,7 +376,7 @@
    "url": "https://www.hkbea.com/html/en/bea-personal-banking-supremegold-time-deposit.html",
    "cond": "New funds, compared with your balance 15 days earlier. New deposits only, not renewals. Placed in BEA Online or BEA Mobile. SupremeGold customers only.",
    "dated": "2026-12-24",
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   },
   {
    "bank": "Bank of East Asia (BEA)",
@@ -393,7 +393,7 @@
    "cond": "For money already at BEA. New deposits only, not renewals. Placed in BEA Online or BEA Mobile. SupremeGold customers only.",
    "dated": "2026-12-24",
    "existing": true,
-   "seen": "2026-12-31"
+   "seen": "2027-01-02"
   }
  ]
 }
